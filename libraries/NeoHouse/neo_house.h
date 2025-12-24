@@ -7,10 +7,12 @@
 
 #define HOUSE_COLOR CRGB(255, 145, 25)
 
-#define PARTY_TIME   8000  // 10s of house party time
-#define PARTY_RATE    200  // how frequently to change lights during the party
-#define PARTY_PROB     20  // probability of starting a party
-#define PARTY_COOL  30000  // 30s of house party cooldown (before considering a new party)
+#define PARTY_TIME       8000  // 10s of house party time
+#define PARTY_RATE        200  // how frequently to change lights during the party
+#define PARTY_PROB         80  // probability of starting a party
+#define PARTY_MIN_COOL   1000  // min house party cooldown (before considering a new party)
+#define PARTY_MAX_COOL  30000  // max house party cooldown (before considering a new party)
+#define MAX_PARTIES         5  // max
 
 #define NUM_PARTY_COLORS 10
 static uint32_t PartyColors[NUM_PARTY_COLORS] = 
@@ -27,6 +29,8 @@ static uint32_t PartyColors[NUM_PARTY_COLORS] =
     COLOR_PINK_HOT
 };
 
+static int32_t num_parties = 0;
+
 class House : public NuRange
 {
 public:
@@ -34,12 +38,56 @@ public:
         : NuRange(_start, _count)
         , m_color(_color)
         , m_partyMode(false)
+        , m_debugMode(false)
     { 
-        m_partyTimer.Reset(random(PARTY_COOL));
+        set_party_mode(false);
+    }
+
+    void set_debug_mode(bool debugMode)
+    {
+        m_debugMode = debugMode;
+        m_partyDelay.SetDebug(debugMode);
+    }
+
+    void set_party_mode(bool partyMode)
+    {
+        if (partyMode)
+        {
+            m_partyTimer.Reset(random(PARTY_TIME>>1, PARTY_TIME));
+            if (!m_partyMode)
+            {
+                num_parties++;
+            }
+        }
+        else
+        {
+            m_partyTimer.Reset(random(PARTY_MIN_COOL, PARTY_MAX_COOL));
+            if (m_partyMode)
+            {
+                num_parties--;
+            }
+        }
+        
+        m_partyMode = partyMode;
     }
 
     void update(Adafruit_NeoPixel* leds)
     {
+        if (m_debugMode)
+        {
+            if (m_partyDelay.IsExpired())
+            {
+                m_debugColor += 1; //(m_debugColor + 1) % NUM_PARTY_COLORS;
+                m_color = PartyColors[m_debugColor % NUM_PARTY_COLORS];
+                m_partyDelay.Reset(1000);
+                Serial.print("Debug house: ");
+                Serial.println(m_debugColor);
+            }
+
+            house_lights(leds);
+            return;
+        }
+
         if (!m_partyMode)
         {
             // default - just light the houses
@@ -48,18 +96,9 @@ public:
             if (m_partyTimer.IsExpired())
             {
                 // roll the dice to see if we should start a party
-                auto partyTime = random(100) < PARTY_PROB;
-                if (partyTime)
-                {
-                    m_partyTimer.Reset(random(PARTY_TIME>>1,PARTY_TIME));
-                    m_partyMode = true;
-                }
-                else 
-                {
-                    m_partyTimer.Reset(random(PARTY_COOL));
-                }
+                auto doParty = (num_parties < MAX_PARTIES) && (random(100) < PARTY_PROB);
+                set_party_mode(doParty);
             }
-
             return;
         }
 
@@ -67,8 +106,9 @@ public:
         if (m_partyTimer.IsExpired())
         {
             // party is over.
-            m_partyTimer.Reset(random(PARTY_COOL));
-            m_partyMode = false;
+            set_party_mode(false);
+            house_lights(leds);
+            return;
         }
 
         house_party(leds);
@@ -99,6 +139,8 @@ private:
 
     uint32_t m_last_color;
     uint32_t m_color;
+    uint32_t m_debugColor;
+    bool     m_debugMode;
     bool     m_partyMode;
     NuTimer  m_partyTimer;  
     NuTimer  m_partyDelay;  // delay between 

@@ -4,7 +4,9 @@
 class NuTimer
 {
 public:
-    NuTimer(unsigned int duration = 0) 
+    NuTimer(uint32_t duration = 0)
+        : m_debug(false)
+        , m_duration(duration) 
     { 
         Reset(duration);
     }
@@ -12,9 +14,16 @@ public:
     void Reset()
     {
         m_startTime = millis();
+        if (m_debug)
+        {
+        Serial.print("NuTimer: dur=");
+        Serial.print(m_duration);
+        Serial.print(", start=");
+        Serial.println(m_startTime);
+        }
     }
 
-    void Reset(unsigned int duration) 
+    void Reset(uint32_t duration) 
     {
         m_duration = duration;
         Reset();
@@ -32,7 +41,13 @@ public:
         return false;
     }
 
+    void SetDebug(bool flag)
+    {
+        m_debug = flag;
+    }
+
 private:
-    unsigned int m_duration;     // how long this timer lasts
-    unsigned int m_startTime;    // current value
+    uint32_t m_duration;     // how long this timer lasts
+    uint32_t m_startTime;    // current value
+    bool m_debug;
 }; 

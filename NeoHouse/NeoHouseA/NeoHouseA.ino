@@ -7,11 +7,12 @@
 // RGB color order, 800 KHz
 Adafruit_NeoPixel all_leds = Adafruit_NeoPixel( NUM_LIGHTS, DATA_PIN, NEO_RGB + NEO_KHZ800 );
 
-#define NUM_HOUSES  26
+#define NUM_HOUSES  27
 #define FIRST_HOUSE  0
-#define COUNT_HOUSE 26
+#define COUNT_HOUSE NUM_HOUSES
 
-House all_houses[NUM_HOUSES] = { 
+House all_houses[NUM_HOUSES] = {
+    House(  0, 3), 
     House(  8, 2),
     House( 13, 2),
     House( 19, 2),
@@ -77,7 +78,6 @@ void update_leds(Adafruit_NeoPixel* leds)
     delay(100);
 }
 
-
 void setup_houses(Adafruit_NeoPixel* leds, House* houses, int count)
 {
     leds->begin();
@@ -86,12 +86,13 @@ void setup_houses(Adafruit_NeoPixel* leds, House* houses, int count)
 
 void setup()
 {
-    Serial.begin(57600);  // print for debug
+    Serial.begin(9600); // 57600);  // print for debug
+    Serial.println("setup()");
     setup_houses(&all_leds, all_houses, NUM_HOUSES);
+    all_houses[0].set_debug_mode(true);
 }
 
 void loop()
 {
     update_houses(&all_leds, all_houses, NUM_HOUSES);
-    //update_leds(&all_leds);
 }
