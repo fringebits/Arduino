@@ -1,15 +1,17 @@
-#include "neo_house.h"
+#include "neo_hoa.h"
 
 #define DATA_PIN      7  	// this is the data pin connected to the LED strip.  If using WS2801 you also need a clock pin
 #define NUM_LIGHTS  200	// change this for the number of LEDs in the strip
 
+#define NUM_HOUSES 27
+#define FIRST_HOUSE 0
+#define COUNT_HOUSE NUM_HOUSES
+
+#define POLICE_HOUSE 22
+
 // Create an instance of the Adafruit_NeoPixel class called "leds".
 // RGB color order, 800 KHz
 Adafruit_NeoPixel all_leds = Adafruit_NeoPixel( NUM_LIGHTS, DATA_PIN, NEO_RGB + NEO_KHZ800 );
-
-#define NUM_HOUSES  27
-#define FIRST_HOUSE  0
-#define COUNT_HOUSE NUM_HOUSES
 
 House all_houses[NUM_HOUSES] = {
     House(  0, 3), 
@@ -49,15 +51,13 @@ House all_houses[NUM_HOUSES] = {
     House(197, 3)
 };
 
-void update_houses(Adafruit_NeoPixel* leds, House* houses, int count)
+HOA hoa = HOA(all_houses, NUM_HOUSES, POLICE_HOUSE);
+
+void update_hoa(Adafruit_NeoPixel* leds) 
 {
     leds->clear();
-    int last_house = min(count, FIRST_HOUSE + COUNT_HOUSE);
 
-    for(int ii=FIRST_HOUSE; ii < last_house; ii++)
-    {
-        houses[ii].update(leds);
-    }
+    hoa.update(leds);
 
     leds->show();
 }
@@ -78,21 +78,24 @@ void update_leds(Adafruit_NeoPixel* leds)
     delay(100);
 }
 
-void setup_houses(Adafruit_NeoPixel* leds, House* houses, int count)
+
+void setup_houses(Adafruit_NeoPixel* leds)
 {
     leds->begin();
-    update_houses(leds, houses, count);
+    update_hoa(leds);
 }
 
 void setup()
 {
     Serial.begin(9600); // 57600);  // print for debug
     Serial.println("setup()");
-    setup_houses(&all_leds, all_houses, NUM_HOUSES);
+    randomSeed(analogRead(A0));
+
+    setup_houses(&all_leds);
     all_houses[0].set_debug_mode(true);
 }
 
 void loop()
 {
-    update_houses(&all_leds, all_houses, NUM_HOUSES);
+    update_hoa(&all_leds);
 }
