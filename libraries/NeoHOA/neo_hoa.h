@@ -29,11 +29,10 @@ public:
             {
                 if (m_policeTimer.IsExpired())
                 {
-
                     m_partyTime = false;
-                    m_allHouses[m_partyHouse].setPolice(false);
-                    m_allHouses[m_partyHouse].setParty(false);
-                    m_allHouses[m_policeHouseIndex].setPolice(false);
+                    m_allHouses[m_partyHouse].set_police_mode(false);
+                    m_allHouses[m_partyHouse].set_party_mode(false);
+                    m_allHouses[m_policeHouseIndex].set_police_mode(false);
                     m_partyTimer.Reset(random(PARTY_COOL));
                 }
             }
@@ -41,10 +40,10 @@ public:
             {
                 if (m_policeHouse != m_policeHouseIndex)
                 {
-                    m_allHouses[m_policeHouse].setPolice(false);
+                    m_allHouses[m_policeHouse].set_police_mode(false);
                 }
                 m_policeHouse += m_partyDirection;
-                m_allHouses[m_policeHouse].setPolice(true);
+                m_allHouses[m_policeHouse].set_police_mode(true);
 
                 if (m_policeHouse == m_partyHouse)
                 {
@@ -71,8 +70,8 @@ public:
                 }
 
                 m_partyHouse = partyHouse;
-                m_allHouses[partyHouse].setParty(true);
-                m_allHouses[m_policeHouseIndex].setPolice(true);
+                m_allHouses[partyHouse].set_party_mode(true);
+                m_allHouses[m_policeHouseIndex].set_police_mode(true);
 
                 m_policeHouse = m_policeHouseIndex;
                 m_policeTimer.Reset(POLICE_COOL);

@@ -52,6 +52,13 @@ public:
         m_debugMode = debugMode;
         m_partyDelay.SetDebug(debugMode);
     }
+
+    void set_police_mode(bool police)
+    {
+        m_lastPolice = 0;
+        m_policeMode = police;
+    }
+
     void set_party_mode(bool partyMode)
     {
         if (partyMode)
@@ -77,19 +84,6 @@ public:
 
     void update(Adafruit_NeoPixel* leds)
     {
-        
-        if (m_policeMode)
-        {
-            police(leds);
-            return;
-        }
-        
-        if (m_partyMode || !m_arrested)
-        {
-            house_party(leds);
-            return;
-    {
-
         if (m_policeMode)
         {
             police(leds);
@@ -111,31 +105,11 @@ public:
                 m_partyDelay.Reset(1000);
                 Serial.print("Debug house: ");
                 Serial.println(m_debugColor);
+            }
         }
 		
         // default - just light the houses
         house_lights(leds);
-    }
-
-        if (!m_partyMode)
-        {
-            // default - just light the houses
-            house_lights(leds);
-
-            if (m_partyTimer.IsExpired())
-            {
-                // roll the dice to see if we should start a party
-                auto doParty = (num_parties < MAX_PARTIES) && (random(100) < PARTY_PROB);
-                set_party_mode(doParty);
-            }
-            return;
-        }
-
-
-    void setPolice(bool police)
-    {
-        m_lastPolice = 0;
-        m_policeMode = police;
     }
 
 private:
@@ -182,6 +156,7 @@ private:
 	int m_lastPolice;
 	
     bool     m_debugMode;
+    int      m_debugColor;
     bool m_partyMode;
     bool m_arrested;
     bool m_policeMode;

@@ -1,4 +1,5 @@
 #include "neo_hoa.h"
+#include "neo_house.h"
 
 #define DATA_PIN      7  	// this is the data pin connected to the LED strip.  If using WS2801 you also need a clock pin
 #define NUM_LIGHTS  200	// change this for the number of LEDs in the strip
@@ -14,7 +15,7 @@
 Adafruit_NeoPixel all_leds = Adafruit_NeoPixel( NUM_LIGHTS, DATA_PIN, NEO_RGB + NEO_KHZ800 );
 
 House all_houses[NUM_HOUSES] = {
-    House(  0, 3), 
+    House(  0, 1), 
     House(  8, 2),
     House( 13, 2),
     House( 19, 2),
@@ -48,7 +49,7 @@ House all_houses[NUM_HOUSES] = {
     House(171, 2),
 
     House(183, 2),
-    House(197, 3)
+    House(197, 3),
 };
 
 HOA hoa = HOA(all_houses, NUM_HOUSES, POLICE_HOUSE);
