@@ -8,13 +8,13 @@
 Adafruit_NeoPixel all_leds = Adafruit_NeoPixel( NUM_LIGHTS, DATA_PIN, NEO_RGB + NEO_KHZ800 );
 
 #define NUM_HOUSES  27
-#define FIRST_HOUSE  0
-#define COUNT_HOUSE NUM_HOUSES
+#define FIRST_HOUSE  1
+#define COUNT_HOUSE 1 //NUM_HOUSES
 
 House all_houses[NUM_HOUSES] = {
-    House(  0, 3), 
-    House(  8, 2),
+    House(  9, 2), 
     House( 13, 2),
+    House( 17, 2),
     House( 19, 2),
     House( 24, 2),
       
