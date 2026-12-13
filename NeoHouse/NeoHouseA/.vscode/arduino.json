@@ -1,7 +1,7 @@
 {
     "board": "arduino:megaavr:uno2018",
     "port": "COM3",
-    "programmer": "arduino:avrisp",
+    "programmer": "arduino:medbg",
     "sketch": "NeoHouseA.ino",
     "configuration": "mode=on"
 }
