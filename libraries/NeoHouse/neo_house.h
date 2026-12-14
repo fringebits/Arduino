@@ -7,12 +7,9 @@
 
 #define HOUSE_COLOR CRGB(255, 145, 25)
 
-#define PARTY_TIME 8000  // 10s of house party time
 #define PARTY_RATE 200   // how frequently to change lights during the party
-#define PARTY_PROB 20    // probability of starting a party
-#define PARTY_COOL 30000 // 30s of house party cooldown (before considering a new party)
 
-#define POLICE_RATE 100
+#define POLICE_RATE 100 // how frequently to change police lights during chase
 
 #define NUM_PARTY_COLORS 10
 static uint32_t PartyColors[NUM_PARTY_COLORS] =
@@ -31,15 +28,15 @@ static uint32_t PartyColors[NUM_PARTY_COLORS] =
 static uint32_t PoliceColors[2] =
     {
         COLOR_RED,
-        COLOR_BLUE};
+        COLOR_POLICE_BLUE};
 
 class House : public NuRange
 {
 public:
     House(int _start = 0, int _count = 0, uint32_t _color = HOUSE_COLOR)
-        : NuRange(_start, _count), m_color(_color), m_partyMode(false), m_arrested(true)
+        : NuRange(_start, _count), m_color(_color), m_partyMode(false), m_policeMode(false)
     {
-        m_partyTimer.Reset(random(PARTY_COOL));
+
     }
 
     void update(Adafruit_NeoPixel *leds)
@@ -51,7 +48,7 @@ public:
             return;
         }
         
-        if (m_partyMode || !m_arrested)
+        if (m_partyMode)
         {
             house_party(leds);
             return;
@@ -60,13 +57,12 @@ public:
         house_lights(leds);
     }
 
-    void setParty(bool partyMode)
+    void set_party(bool partyMode)
     {
         m_partyMode = partyMode;
-        m_arrested = !partyMode;
     }
 
-    void setPolice(bool police)
+    void set_police(bool police)
     {
         m_lastPolice = 0;
         m_policeMode = police;
@@ -115,8 +111,6 @@ private:
     uint32_t m_color;
     int m_lastPolice;
     bool m_partyMode;
-    bool m_arrested;
     bool m_policeMode;
-    NuTimer m_partyTimer;
     NuTimer m_partyDelay; // delay between
 };

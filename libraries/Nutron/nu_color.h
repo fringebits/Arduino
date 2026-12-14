@@ -14,7 +14,8 @@
 #define COLOR_GREEN_DARK    CRGB(  0, 128,   0) //dark green 
 #define COLOR_RED           CRGB(255,   0,   0) //red
 #define COLOR_GREEN         CRGB(  0, 255,   0) //green
-#define COLOR_BLUE          CRGB(  0,   0, 255) //green
+#define COLOR_BLUE          CRGB(  0,   0, 255) //blue
+#define COLOR_POLICE_BLUE   CRGB( 10,  60, 205) //police blue
 
 class NuColor
 {
